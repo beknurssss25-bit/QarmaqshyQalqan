@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QARMAQSHY QALQAN, светлая тема. Палитра логотипа: глубокий тёмно-синий + золото, тёплый светлый фон,
+     розово-коричневый (монумент) — редкий акцент. Красный / янтарный / зелёный — ТОЛЬКО для уровней риска. -->
+<resources>
+    <color name="navy">#0F2F50</color>
+    <color name="sh_bg">#F6F3EC</color>
+    <color name="sh_surface">#FFFFFF</color>
+    <color name="sh_surface_var">#EFEADF</color>
+    <color name="sh_stroke">#E5DDCB</color>
+    <color name="sh_ink">#12233A</color>
+    <color name="sh_muted">#5E6A7C</color>
+    <color name="sh_primary">#0F2F50</color>
+    <color name="sh_on_primary">#FFFFFF</color>
+    <color name="sh_primary_soft">#E2E8F0</color>
+    <color name="qq_hero">#0F2F50</color>
+    <color name="qq_hero2">#18436E</color>
+    <color name="qq_on_hero">#FFFFFF</color>
+    <color name="qq_gold">#C39A4A</color>
+    <color name="qq_gold_text">#8C6A27</color>
+    <color name="qq_gold_soft">#F5ECD8</color>
+    <color name="qq_rose">#A6665A</color>
+    <color name="risk_red">#B3261E</color>
+    <color name="risk_amber">#9A5B00</color>
+    <color name="risk_green">#1B6E43</color>
+    <color name="risk_unknown">#4A5568</color>
+    <color name="risk_red_soft">#FBE4E2</color>
+    <color name="risk_amber_soft">#FCEBCB</color>
+    <color name="risk_green_soft">#DDF1E6</color>
+    <color name="ic_background">#F3F2F0</color>
+</resources>

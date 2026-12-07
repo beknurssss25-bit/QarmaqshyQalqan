@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">QARMAQSHY QALQAN</string>
+    <string name="share_label">Проверить в «QARMAQSHY QALQAN»</string>
+    <string name="share_receipt_label">Проверить чек</string>
+    <string name="share_media_label">QARMAQSHY QALQAN: фото/видео на ИИ</string>
+    <string name="share_voice_label">QARMAQSHY QALQAN: голосовое</string>
+</resources>

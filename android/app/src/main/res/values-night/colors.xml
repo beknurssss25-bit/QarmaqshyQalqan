@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QARMAQSHY QALQAN, тёмная тема: ночной синий фон, золото как основной акцент. -->
+<resources>
+    <color name="sh_bg">#0A1524</color>
+    <color name="sh_surface">#122139</color>
+    <color name="sh_surface_var">#1A2C49</color>
+    <color name="sh_stroke">#263B5C</color>
+    <color name="sh_ink">#EEF1F6</color>
+    <color name="sh_muted">#9AA8BD</color>
+    <color name="sh_primary">#DDBB6E</color>
+    <color name="sh_on_primary">#13233A</color>
+    <color name="sh_primary_soft">#22344F</color>
+    <color name="qq_hero">#0F2F50</color>
+    <color name="qq_hero2">#153C63</color>
+    <color name="qq_on_hero">#FFFFFF</color>
+    <color name="qq_gold">#D8B565</color>
+    <color name="qq_gold_text">#D8B565</color>
+    <color name="qq_gold_soft">#2B2A22</color>
+    <color name="qq_rose">#C98B7D</color>
+    <color name="risk_red">#C8372D</color>
+    <color name="risk_amber">#A96400</color>
+    <color name="risk_green">#1F7A4B</color>
+    <color name="risk_unknown">#4F5B70</color>
+    <color name="risk_red_soft">#3A1B1B</color>
+    <color name="risk_amber_soft">#3A2C10</color>
+    <color name="risk_green_soft">#12301F</color>
+</resources>
