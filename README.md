@@ -77,3 +77,10 @@ docs/      README и история изменений «Щит KZ» 2.5.12
 ## Экраны
 
 <img src="docs/screenshots/main_light.png" width="260"> <img src="docs/screenshots/history_light.png" width="260"> <img src="docs/screenshots/main_dark.png" width="260">
+
+## Скачать приложение (Android APK)
+
+- [**Скачать полную версию (614 МБ)**](https://github.com/beknurssss25-bit/QarmaqshyQalqan/releases/download/v1.0.0/QARMAQSHY_QALQAN.apk) — полная подписанная сборка со встроенными офлайн ИИ-моделями (проверка фото, видео и голосовых работает и без интернета).
+- [**Скачать упрощённую версию (83 МБ)**](https://github.com/beknurssss25-bit/QarmaqshyQalqan/releases/download/v1.0.0/QARMAQSHY_QALQAN_lite.apk) — облегчённая сборка без встроенных офлайн-моделей (проверки идут через сервер).
+
+Все файлы также доступны на [странице релиза v1.0.0](https://github.com/beknurssss25-bit/QarmaqshyQalqan/releases/tag/v1.0.0).
