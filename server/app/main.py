@@ -504,6 +504,9 @@ def _receipt_work(data: bytes, qr_text: str, lang: str, client_id: str | None = 
             result["level"], result["risk"] = "yellow", max(result["risk"], 40)
     if data:
         rstore.check_and_record(result, img_for_db, lang, client_id=client_id)
+    if data and rc.is_pdf(data):
+        from . import pdf_forensics
+        pdf_forensics.apply_pdf_forensics(result, data, lang)
     return result
 
 

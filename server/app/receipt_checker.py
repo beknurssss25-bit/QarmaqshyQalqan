@@ -1100,7 +1100,8 @@ def analyze_receipt_file(data: bytes, lang: str = "ru", qr_text: str = "") -> di
         result["ocr_error"] = ocr_error
         result["qr_from_image"] = qr_from_img
         result["file_kind"] = kind
-        return result
+        from . import pdf_forensics
+        return pdf_forensics.apply_pdf_forensics(result, data, lang)
     result = analyze_receipt_image(data, lang, qr_text)
     result["file_kind"] = "image"
     return result
