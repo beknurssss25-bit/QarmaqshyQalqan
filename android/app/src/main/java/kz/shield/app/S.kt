@@ -4,7 +4,7 @@ package kz.shield.app
 object S {
     @Volatile var lang: String = "ru"
 
-    fun t(key: String): String = (if (lang == "kk") kk[key] else null) ?: ru[key] ?: key
+    fun t(key: String): String = (if (lang == "kk") kk0[key] else null) ?: ru0[key] ?: key
     /** Безопасный String.format: битая форматная строка или % в аргументе не роняет приложение. */
     fun f(key: String, vararg args: Any): String {
         val raw = t(key)
@@ -15,7 +15,28 @@ object S {
         }
     }
 
-    private val ru = mapOf(
+    /** Строка на конкретном языке (чтобы хранить обе версии причины и переключать язык без повторной проверки). */
+    fun ru(key: String): String = ru0[key] ?: key
+    fun kk(key: String): String = kk0[key] ?: ru0[key] ?: key
+    private fun fmt(raw: String, args: Array<out Any>): String = try {
+        String.format(java.util.Locale.US, raw, *args)
+    } catch (_: Exception) { if (args.isEmpty()) raw else raw + " " + args.joinToString(" ") }
+    fun ruOf(key: String, vararg args: Any): String = fmt(ru(key), args)
+    fun kkOf(key: String, vararg args: Any): String = fmt(kk(key), args)
+
+    private val ru0 = mapOf(
+        // ---------- проверка номера на главном экране ----------
+        "nc_title" to "Проверка номера",
+        "nc_sub" to "Введите номер — покажем, нормальный он или подозрительный",
+        "nc_hint" to "+7 (___) ___-__-__",
+        "nc_green" to "Нормальный номер",
+        "nc_yellow" to "Подозрительный номер",
+        "nc_red" to "Мошеннический номер",
+        "nc_unknown" to "Не удалось проверить номер",
+        "nc_invalid" to "Введите номер полностью, например +7 701 123 45 67",
+        "nc_offline_clean" to "Подозрительных признаков у номера не найдено",
+        "nc_offline_note" to "Сервер недоступен — показана проверка на телефоне",
+        "nc_offline_unknown" to "Сервер недоступен, проверить номер не удалось. Попробуйте позже.",
         // ---------- 2.5.2: единый индикатор «Проверка запущена…» ----------
         "st_started" to "Проверка запущена…",
         "st_upload" to "Загрузка…",
@@ -477,7 +498,19 @@ object S {
         "perm_contacts" to "Нужен доступ к контактам, чтобы не проверять сохранённые номера",
     )
 
-    private val kk = mapOf(
+    private val kk0 = mapOf(
+        // ---------- нөмірді тексеру (басты экран) ----------
+        "nc_title" to "Нөмірді тексеру",
+        "nc_sub" to "Нөмірді енгізіңіз — қалыпты ма, күдікті ме, көрсетеміз",
+        "nc_hint" to "+7 (___) ___-__-__",
+        "nc_green" to "Қалыпты нөмір",
+        "nc_yellow" to "Күдікті нөмір",
+        "nc_red" to "Алаяқтық нөмір",
+        "nc_unknown" to "Нөмірді тексеру мүмкін болмады",
+        "nc_invalid" to "Нөмірді толық енгізіңіз, мысалы +7 701 123 45 67",
+        "nc_offline_clean" to "Нөмірде күдікті белгілер табылмады",
+        "nc_offline_note" to "Сервер қолжетімсіз — телефондағы тексеру көрсетілді",
+        "nc_offline_unknown" to "Сервер қолжетімсіз, нөмірді тексеру мүмкін болмады. Кейінірек қайталап көріңіз.",
         // ---------- 2.5.2 ----------
         "st_started" to "Тексеру басталды…",
         "st_upload" to "Жүктелуде…",

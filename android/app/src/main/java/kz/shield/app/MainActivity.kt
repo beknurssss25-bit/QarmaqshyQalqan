@@ -13,6 +13,12 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.Toast
+import android.widget.EditText
+import android.graphics.Color
+import android.text.InputType
+import android.view.Gravity
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -22,6 +28,15 @@ import com.journeyapps.barcodescanner.ScanOptions
 
 class MainActivity : AppCompatActivity() {
     private var connBox: LinearLayout? = null
+
+    // Проверка номера прямо на главном экране: ввод и последний результат переживают перерисовку (onResume, смена языка).
+    private var ncInput: EditText? = null
+    private var ncBtn: View? = null
+    private var ncResult: LinearLayout? = null
+    private var ncText = ""
+    private var ncOutcome: ManualNumberCheck.Outcome? = null
+    private var ncChecking = false
+    private var ncSeq = 0
 
     // 2.5.11: вопрос про автопроверку на громкой связи показываем один раз, после системных диалогов первого запуска
     private var permPending = false
@@ -117,10 +132,106 @@ class MainActivity : AppCompatActivity() {
 
     private fun open(cls: Class<*>) = View.OnClickListener { startActivity(Intent(this, cls)) }
 
+    /** Карточка «Проверка номера / Нөмірді тексеру»: поле ввода, кнопка «Проверить», результат прямо здесь. */
+    private fun numberCheckCard(): LinearLayout {
+        val card = Ui.card(this, Ui.SURFACE).apply {
+            background = Ui.rounded(this@MainActivity, Ui.SURFACE, 20, Ui.GOLD)
+        }
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(Ui.badge(this, R.drawable.ic_call, Ui.HERO, Ui.GOLD, 42, 21).apply {
+            (layoutParams as LinearLayout.LayoutParams).rightMargin = Ui.dp(this@MainActivity, 12)
+        })
+        val tx = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        tx.addView(Ui.h2(this, S.t("nc_title")))
+        tx.addView(Ui.caption(this, S.t("nc_sub")))
+        head.addView(tx)
+        card.addView(head)
+
+        ncInput?.let { ncText = it.text.toString() }
+        val input = Ui.input(this, S.t("nc_hint")).apply {
+            inputType = InputType.TYPE_CLASS_PHONE
+            setText(ncText)
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setSingleLine(true)
+            setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEARCH) { checkTypedNumber(); true } else false }
+        }
+        ncInput = input
+        card.addView(input)
+        val btn = Ui.button(this, S.t("check"), Ui.BLUE, R.drawable.ic_verified) { checkTypedNumber() }
+        ncBtn = btn
+        card.addView(btn)
+        val res = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        ncResult = res
+        card.addView(res)
+        paintNumberResult()
+        return card
+    }
+
+    private fun checkTypedNumber() {
+        val raw = ncInput?.text?.toString()?.trim().orEmpty()
+        ncText = raw
+        if (Blacklist.normalize(raw) == null) { ncOutcome = ManualNumberCheck.invalid(raw); paintNumberResult(); return }
+        (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(ncInput?.windowToken, 0)
+        val seq = ++ncSeq
+        ncChecking = true
+        ncOutcome = null
+        paintNumberResult()
+        Ui.bg({ ManualNumberCheck.run(this, raw) }) { r ->
+            if (seq != ncSeq || isFinishing || isDestroyed) return@bg
+            ncChecking = false
+            ncOutcome = r.getOrElse { ManualNumberCheck.Outcome(raw, "unknown", emptyList(), emptyList(), source = "error") }
+            ncBtn?.isEnabled = true
+            paintNumberResult()
+        }
+    }
+
+    private fun paintNumberResult() {
+        val box = ncResult ?: return
+        box.removeAllViews()
+        ncBtn?.isEnabled = !ncChecking
+        if (ncChecking) {
+            val st = ProgressStatus(this)
+            box.addView(st)
+            st.start(ProgressLogic.NUMBER)
+            return
+        }
+        val o = ncOutcome ?: return
+        val lvl = if (o.level == "invalid") "unknown" else o.level
+        val accent = Ui.levelColor(lvl)
+        val rc = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@MainActivity, Ui.levelSoft(lvl), 18, accent)
+            setPadding(Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 14), Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 14))
+            layoutParams = Ui.lp(this@MainActivity, 6, 2)
+        }
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(Ui.badge(this, Ui.levelIcon(lvl), Color.WHITE, accent, 40, 20).apply {
+            (layoutParams as LinearLayout.LayoutParams).rightMargin = Ui.dp(this@MainActivity, 12)
+        })
+        val tx = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        tx.addView(Ui.text(this, o.title(), 19f, true))
+        if (o.level != "invalid" && o.number.isNotEmpty()) tx.addView(Ui.caption(this, o.number))
+        head.addView(tx)
+        rc.addView(head)
+        o.risk?.takeIf { o.level != "green" }?.let { risk ->
+            rc.addView(Ui.caption(this, S.f("risk", risk), Ui.MUTED).apply { setPadding(0, Ui.dp(this@MainActivity, 10), 0, 0) })
+            rc.addView(Ui.riskBar(this, risk, accent, Ui.STROKE))
+        }
+        for (reason in o.reasons()) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dp(this@MainActivity, 4), 0, 0) }
+            row.addView(Ui.body(this, "•  " + reason).apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+            rc.addView(row)
+        }
+        box.addView(rc)
+    }
+
     private fun render() {
         val col: LinearLayout = Ui.page(this, S.t("app"))
 
         col.addView(Ui.topBar(this, S.t("app")) { code -> Prefs.setLang(this, code); render() })
+
+        // Проверка номера — сразу на главном экране, в самом верху. Только вердикт, без кнопок жалобы.
+        col.addView(numberCheckCard())
 
         val crash = CrashLog.load(this)
         if (!crash.isNullOrBlank()) {
